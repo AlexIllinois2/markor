@@ -174,6 +174,10 @@ public class DocumentEditAndViewFragment extends MarkorBaseFragment implements F
             _cu.showSoftKeyboard(activity, true, _hlEditor);
         });
         setupChromeAutoHide();
+        // 主界面里的底栏是悬浮层：格式栏要让出它的高度，收起时再贴回屏幕底
+        if (activity instanceof MainActivity) {
+            setBottomNavAutoHidden(((MainActivity) activity).isBottomNavAutoHidden(), false);
+        }
 
         // Using `if (_document != null)` everywhere is dangerous
         // It may cause reads or writes to _silently fail_
@@ -935,6 +939,31 @@ public class DocumentEditAndViewFragment extends MarkorBaseFragment implements F
                 main.setBottomNavAutoHidden(false);
             }
         });
+    }
+
+    /**
+     * 主界面里的底部导航是悬浮层，不占页面布局。格式栏跟着它平移让位/贴底，
+     * 用 translationY 而不是改边距——改边距会让上方 weight=1 的正文区逐帧重排，
+     * 整页内容跟着被推上拽下；平移则布局尺寸恒定，正文一个像素都不动。
+     */
+    public void setBottomNavAutoHidden(final boolean hidden, final boolean animate) {
+        final View view = getView();
+        if (!(getActivity() instanceof MainActivity) || view == null) {
+            return;
+        }
+        final View barParent = view.findViewById(R.id.document__fragment__edit__text_actions_bar__scrolling_parent);
+        if (barParent == null) {
+            return;
+        }
+        final int base = Math.round(8 * getResources().getDisplayMetrics().density);
+        final int space = getResources().getDimensionPixelSize(R.dimen.bottom_nav_space);
+        // 布局边距恒为 8dp：底栏展开时向上平移到导航上方，收起时贴回屏幕底
+        final float target = hidden ? 0f : -(space - base);
+        if (!animate) {
+            barParent.setTranslationY(target);
+            return;
+        }
+        barParent.animate().translationY(target).setDuration(220).start();
     }
 
     private void setActionBarVisibility() {

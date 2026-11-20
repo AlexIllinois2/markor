@@ -12,7 +12,7 @@
         android:clipToPadding="false"
         android:paddingHorizontal="8dp"
         android:paddingTop="4dp"
-        android:paddingBottom="8dp"
+        android:paddingBottom="@dimen/bottom_nav_space"
         android:scrollbars="none" />
 
     <LinearLayout

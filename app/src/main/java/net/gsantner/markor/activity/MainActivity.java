@@ -8,7 +8,6 @@
 #########################################################*/
 package net.gsantner.markor.activity;
 
-import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.ActivityManager;
@@ -320,26 +319,19 @@ public class MainActivity extends MarkorBaseActivity implements GsFileBrowserFra
         final int overshoot = (int) (8 * getResources().getDisplayMetrics().density);
         final float targetY = hidden ? navHeight + marginBottom + overshoot : 0f;
 
+        // 底栏是悬浮层，只让自己滑出/滑回，不改动页面布局，正文和列表不会跟着位移
         _bottomNav.animate()
                 .translationY(targetY)
                 .setDuration(NAV_AUTO_HIDE_DURATION)
                 .start();
-        animatePagerBottomSpace(hidden ? 0 : space);
+        if (_editor != null) {
+            _editor.setBottomNavAutoHidden(hidden, true);
+        }
     }
 
-    /** 底部留白跟着导航一起收放，正文才不会在下面留一条空带 */
-    private void animatePagerBottomSpace(final int targetPx) {
-        final ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) _viewPager.getLayoutParams();
-        final int from = lp.bottomMargin;
-        if (from == targetPx) {
-            return;
-        }
-        final ValueAnimator animator = ValueAnimator.ofInt(from, targetPx);
-        animator.addUpdateListener(a -> {
-            lp.bottomMargin = (int) a.getAnimatedValue();
-            _viewPager.setLayoutParams(lp);
-        });
-        animator.setDuration(NAV_AUTO_HIDE_DURATION).start();
+    /** 底栏当前是否处于收起状态（编辑器内部新建时用来对齐格式栏的留白） */
+    public boolean isBottomNavAutoHidden() {
+        return _navAutoHidden;
     }
 
     @Override

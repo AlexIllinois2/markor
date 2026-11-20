@@ -49,21 +49,6 @@ android {
         setProperty("archivesBaseName", applicationId + "-v" + versionCode + "-" + versionName)
     }
 
-    flavorDimensions "default"
-    productFlavors {
-        flavorAtest {
-            applicationId "net.gsantner.markor_test"
-            versionCode = Integer.parseInt(new Date().format('yyMMdd'))
-            versionName = defaultConfig.versionName + "-" + new Date().format('HHmm')
-            buildConfigField "boolean", "IS_TEST_BUILD", "true"
-        }
-        flavorDefault {
-        }
-        flavorGplay {
-            buildConfigField "boolean", "IS_GPLAY_BUILD", "true"
-        }
-    }
-
     sourceSets {
         main { assets.srcDirs = ['src/main/assets'] }
         if (enable_plugin_kotlin) {
@@ -89,9 +74,9 @@ android {
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            if (keystorePropertiesFile.exists()) {
-                signingConfig signingConfigs.release
-            }
+            // 没有专属 release 密钥时退回标准 debug 签名，这样 installRelease 直接可用，
+            // 也能覆盖安装调试机上已有的 debug 签名版本
+            signingConfig keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug
         }
     }
     packagingOptions {

@@ -250,6 +250,14 @@ public class EditorFragment extends Fragment {
         saveTabs();
     }
 
+    /** 底栏收放同步给当前编辑器：格式栏要让出底栏高度或贴回屏幕底 */
+    public void setBottomNavAutoHidden(final boolean hidden, final boolean animate) {
+        final DocumentEditAndViewFragment frag = currentFragment();
+        if (frag != null) {
+            frag.setBottomNavAutoHidden(hidden, animate);
+        }
+    }
+
     public void hideKeyboard() {
         final DocumentEditAndViewFragment frag = currentFragment();
         if (frag != null && _cu != null) {
@@ -341,6 +349,10 @@ public class EditorFragment extends Fragment {
             ft.show(frag);
         }
         frag.setMenuVisibility(_pageVisible);
+        if (activity instanceof MainActivity) {
+            // 标签切换时按当前底栏状态对齐格式栏留白
+            frag.setBottomNavAutoHidden(((MainActivity) activity).isBottomNavAutoHidden(), false);
+        }
         ft.commitAllowingStateLoss();
 
         updateEmptyState();

@@ -4,7 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layout_marginTop="6dp"
-    android:background="@drawable/bg_sheet_top_rounded">
+    android:background="@drawable/bg_sheet_top_rounded"
+    android:paddingBottom="@dimen/bottom_nav_space">
 
     <FrameLayout
         android:id="@+id/settings__page_container"

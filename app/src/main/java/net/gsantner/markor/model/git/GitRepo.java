@@ -65,6 +65,9 @@ public class GitRepo {
     /** push 被远端拒绝时最多再走几轮 fetch+merge+commit+push */
     private static final int MAX_PUSH_ATTEMPTS = 3;
 
+    /** index.lock 存在超过这个时长即视为陈旧锁 */
+    private static final long STALE_LOCK_MILLIS = 5 * 60 * 1000L;
+
     private final Git _git;
     private final AppSettings _settings;
 
@@ -110,7 +113,21 @@ public class GitRepo {
         }
         _settings = settings;
         GitSsh.configure(settings);
+        clearStaleIndexLock(_git.getRepository().getWorkTree());
         applyAndroidRepositoryDefaults(_git.getRepository());
+    }
+
+    /**
+     * 清理被系统杀死的进程遗留的 index.lock。应用内 git 任务经 BUSY 串行执行，
+     * 任务开始时还能看到的锁必然来自已死的进程（或其它 git 客户端）；按修改时间
+     * 判断陈旧性，留着它的话 add/commit 会一直报错，仓库从此再也同步不动。
+     */
+    private static void clearStaleIndexLock(final File workTree) {
+        final File lock = new File(new File(workTree, Constants.DOT_GIT), "index.lock");
+        if (lock.isFile() && System.currentTimeMillis() - lock.lastModified() > STALE_LOCK_MILLIS) {
+            //noinspection ResultOfMethodCallIgnored
+            lock.delete();
+        }
     }
 
     public static boolean isGitWorkingDirectory(@Nullable final File dir) {

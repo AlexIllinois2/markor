@@ -60,10 +60,9 @@ jobs:
           "$RUNNER_TEMP/debug.keystore" > keystore.properties
 
     - name: "Build: Release Apk"
-      # flavorDefault = 正式应用变体（flavorAtest 是测试变体，applicationId 带 _test 后缀）
       run: |
         chmod +x gradlew
-        ./gradlew assembleFlavorDefaultRelease -x lint --build-cache --parallel --stacktrace
+        ./gradlew assembleRelease -x lint --build-cache --parallel --stacktrace
 
     - name: "Organize: the Files"
       run: |
