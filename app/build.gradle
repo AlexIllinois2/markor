@@ -24,6 +24,11 @@ if (keystorePropertiesFile.exists()) {
 // JGit 依赖 java.nio.file / java.time (desugar_jdk_libs_nio 的最低可用线是 API 21)
 rootProject.ext.version_minSdk = 21
 
+// 供 defaultConfig 与 Gradle 9 的 base.archivesName 共用，避免两处写死
+def appId = "net.gsantner.markor"
+def appVersionCode = 163
+def appVersionName = "2.16.1"
+
 // https://github.com/vsch/flexmark-java/releases
 ext.version_library_flexmark = "0.42.14"
 
@@ -33,9 +38,9 @@ android {
 
     defaultConfig {
         resValue "string", "manifest_package_id", "net.gsantner.markor"
-        applicationId "net.gsantner.markor"
-        versionName "2.16.1"
-        versionCode 163
+        applicationId appId
+        versionName appVersionName
+        versionCode appVersionCode
 
         multiDexEnabled true
         minSdkVersion rootProject.ext.version_minSdk
@@ -46,7 +51,12 @@ android {
         buildConfigField "String", "BUILD_DATE", "\"${getBuildDate()}\""
         buildConfigField "String", "GITHASH", "\"${getGitHash}\""
         buildConfigField "String", "GITMSG", "\"${getGitLastCommitMessage}\""
-        setProperty("archivesBaseName", applicationId + "-v" + versionCode + "-" + versionName)
+    }
+
+    // AGP 9 默认关闭代码/资源生成，本项目依赖 BuildConfig 字段和 resValue
+    buildFeatures {
+        buildConfig true
+        resValues true
     }
 
     sourceSets {
@@ -73,7 +83,7 @@ android {
     buildTypes {
         release {
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             // 没有专属 release 密钥时退回标准 debug 签名，这样 installRelease 直接可用，
             // 也能覆盖安装调试机上已有的 debug 签名版本
             signingConfig keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug
@@ -104,6 +114,9 @@ android {
     }
 
 }
+
+// archivesBaseName 已在 Gradle 9 移除，改用 base.archivesName 保留同样的 APK 命名
+base.archivesName = "${appId}-v${appVersionCode}-${appVersionName}"
 
 dependencies {
     // Testing

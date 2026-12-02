@@ -90,16 +90,12 @@ public class ActionButtonSettingsActivity extends MarkorBaseActivity {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home: {
-                finish();
-                return true;
-            }
-
-            case R.id.action_reorder_reset: {
-                _adapter.reset();
-                return true;
-            }
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        } else if (item.getItemId() == R.id.action_reorder_reset) {
+            _adapter.reset();
+            return true;
         }
         return false;
     }

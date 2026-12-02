@@ -42,7 +42,6 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginTop="6dp"
-        android:layout_marginBottom="@dimen/bottom_nav_space"
         android:background="@drawable/bg_sheet_top_rounded"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 
